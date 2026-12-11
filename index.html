@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital OPD - Advanced</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#eef2f7;padding:14px}
+.header{background:#1e40af;color:#fff;padding:22px;border-radius:14px;text-align:center;position:sticky;top:10px;z-index:10}
+.header h1{font-size:28px}.header p{opacity:.9;margin-top:5px;font-size:13px}
+.header .addr{font-size:13px;opacity:.9;margin-top:4px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.nav button{padding:10px 14px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);font-size:13px}
+.nav button.active{background:#1e40af;color:#fff}
+.now-serving{background:#fff;border-radius:14px;padding:20px;text-align:center;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.now-serving h2{font-size:48px;color:#2563eb;margin:6px 0}
+.stats{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:#fff;padding:13px;border-radius:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{color:#666;font-size:12px}
+.main{display:flex;gap:14px;flex-wrap:wrap}
+.card{flex:1;min-width:310px;background:#fff;padding:18px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+label{font-size:13px;font-weight:bold;display:block;margin-top:10px}
+input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-top:5px;font-size:14px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px;font-size:15px}
+.green{background:#16a34a;color:#fff}.blue{background:#2563eb;color:#fff}.red{background:#dc2626;color:#fff}.grey{background:#64748b;color:#fff}.orange{background:#ea580c;color:#fff}.purple{background:#9333ea;color:#fff}.teal{background:#0d9488;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th{background:#f1f5f9;padding:9px;text-align:left}td{padding:9px;border-bottom:1px solid #eee;vertical-align:top}
+.badge{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.waiting{background:#fef3c7;color:#92400e}.serving{background:#dcfce7;color:#166534}.done{background:#e2e8f0;color:#475569}.avail{background:#dcfce7;color:#166534}.leave{background:#fee2e2;color:#991b1b}.soon{background:#f97316;color:#fff}
+.small-btn{padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;color:#fff}
+.del{background:#dc2626}.view{background:#2563eb}
+.doc-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:8px;margin-top:8px}
+.auth-wrap{max-width:420px;margin:30px auto;background:#fff;padding:26px;border-radius:16px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.auth-wrap h1{font-size:24px;color:#1e40af}.auth-wrap label{text-align:left}
+.link{color:#2563eb;cursor:pointer;font-weight:bold}
+.welcome{font-size:14px;color:#fff;background:#16a34a;padding:8px 12px;border-radius:20px;display:inline-block;margin-top:8px}
+.token-box{background:#fef9c3;border:2px dashed #eab308;padding:14px;border-radius:10px;margin-top:12px;text-align:center;display:none}
+.token-box h2{font-size:32px;color:#1e40af}.error{color:#dc2626;font-size:12px;display:none}
+.screen{display:none}.screen.active{display:block}
+.hosp-card{background:#fff;padding:18px;border-radius:12px;margin-bottom:14px}
+.hosp-card h2{color:#1e40af}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authPage"><div class="auth-wrap">
+<h1 id="authHospName">🏥 Karwar City Hospital</h1><p id="authHospAddr">Karwar, Karnataka - 581301 | 📞 08382-222222</p><p>OPD Token System | Login / Signup</p><p id="authDateTime" style="color:#2563eb;font-weight:bold"></p>
+<div id="signupBox"><h3 style="text-align:left">📝 Signup</h3>
+<label>Full Name</label><input id="suName" placeholder="Ramesh Kumar">
+<label>Email</label><input id="suEmail" type="email" placeholder="ramesh@gmail.com">
+<label>Mobile No</label><input id="suMobile" placeholder="9876543210" maxlength="10">
+<label>Password</label><input id="suPass" type="password" placeholder="Create Password">
+<button class="btn green" onclick="doSignup()">SIGNUP</button>
+<p style="margin-top:14px">Already have account? <span class="link" onclick="showLogin()">Login Here</span></p></div>
+<div id="loginBox" style="display:none"><h3 style="text-align:left">🔐 Login</h3>
+<label>Email</label><input id="liEmail" type="email" placeholder="Enter Email">
+<label>Password</label><input id="liPass" type="password" placeholder="Enter Password">
+<button class="btn blue" onclick="doLogin()">LOGIN</button>
+<p style="margin-top:14px">New Patient? <span class="link" onclick="showSignup()">Signup Here</span></p></div>
+<div style="margin-top:16px;background:#f1f5f9;padding:12px;border-radius:10px;text-align:left"><b>🏥 Hospital Info</b><p id="authHospInfo" style="font-size:13px;color:#444"></p><button class="btn grey" onclick="showHospFromAuth()">Change Hospital Name</button></div>
+</div></div>
+
+<!-- MAIN -->
+<div id="mainPage" style="display:none">
+<div class="header"><h1 id="hospNameDisplay">🏥 Karwar City Hospital - OPD Token System</h1><p class="addr" id="hospAddrDisplay">Karwar, Karnataka - 581301 | 📞 08382-222222</p><p id="dateTimeDisplay"></p><p id="hospOPDDisplay">OPD: 9 AM - 1 PM | 4 PM - 7 PM</p><div><span class="welcome" id="welcomeUser"></span> <button onclick="doLogout()" style="background:#fff;color:#1e40af;border:none;padding:7px 12px;border-radius:20px;font-weight:bold;cursor:pointer">Logout</button></div></div>
+
+<div class="nav">
+<button id="navDash" class="active" onclick="showScreen('dash')">🏠 Dashboard</button>
+<button id="navBook" onclick="showScreen('book')">🎫 Book Appointment</button>
+<button id="navDocInfo" onclick="showScreen('docinfo')">👨‍⚕️ DOCTORS INFORMATION</button>
+<button id="navPatInfo" onclick="showScreen('patinfo')">🧑‍🤝‍🧑 PATIENTS INFORMATION</button>
+<button id="navDocMng" onclick="showScreen('docmng')">⚙️ Manage Doctors</button>
+<button id="navHosp" onclick="showScreen('hosp')">🏥 Hospital Settings</button>
+</div>
+
+<!-- DASHBOARD SCREEN -->
+<div id="screen-dash" class="screen active">
+<div class="now-serving"><small>NOW SERVING</small><h2 id="nowToken">---</h2><p id="nowName">Please wait</p><p id="nowDetails" style="font-weight:normal;color:#555"></p><button class="btn blue" style="max-width:300px" onclick="nextToken()">NEXT TOKEN ▶</button></div>
+<div class="stats"><div class="stat"><b id="totalCount">0</b><span>Total Patients</span></div><div class="stat"><b id="waitCount">0</b><span>Waiting</span></div><div class="stat"><b id="doneCount">0</b><span>Done</span></div><div class="stat"><b id="docCount">4</b><span>Doctors</span></div><div class="stat"><b id="patCountStat">0</b><span>Patients Info</span></div></div>
+<div class="main">
+<div class="card"><h3>🏥 <span class="hospInline">Karwar City Hospital</span></h3><p style="color:#555;font-size:14px;margin-top:6px">Welcome to OPD Token System. Book token, see doctors, see patients, print token - All in one place.</p><button class="btn green" onclick="showScreen('book')">🎫 Book Appointment →</button><button class="btn orange" onclick="showScreen('docinfo')">👨‍⚕️ See Doctors Information →</button><button class="btn purple" onclick="showScreen('patinfo')">🧑‍🤝‍🧑 See Patients Information →</button></div>
+<div class="card"><h3>📋 Live Queue - Quick View</h3><input id="searchDash" placeholder="🔍 Search patient..." onkeyup="render()"><div id="dashQueue" style="margin-top:10px;font-size:13px"></div></div>
+</div>
+</div>
+
+<!-- BOOK SCREEN -->
+<div id="screen-book" class="screen">
+<div class="main"><div class="card"><h3>📝 Book Appointment - <span class="hospInline">Karwar City Hospital</span></h3>
+<label>Patient Name</label><input id="pName" placeholder="Ramesh Kumar">
+<label>Age (1 to 120)</label><input id="pAge" type="number" placeholder="28"><p id="ageErr" class="error">❌ Age 1-120 only. 400 not allowed!</p>
+<label>Phone (10 digits)</label><input id="pPhone" placeholder="9876543210" maxlength="10"><p id="phoneErr" class="error">❌ Phone 10 digits numbers only. abcd not allowed!</p>
+<label>Department</label><select id="pDept" onchange="loadDoctors()"><option>General Medicine</option><option>Cardiology</option><option>Ortho</option><option>Skin</option><option>Dental</option><option>Eye</option><option>Child</option></select>
+<label>Doctor</label><select id="pDoctor"></select>
+<label>Room - Auto</label><input id="pRoom" readonly>
+<label>📅 Appointment Date</label><input id="apptDate" type="date">
+<label>⏰ Appointment Time</label><input id="apptTime" type="time">
+<button class="btn green" onclick="generateToken()">🎫 GENERATE TOKEN</button>
+<button class="btn grey" onclick="printToken()">🖨️ Print Token Slip</button>
+<div id="myTokenBox" class="token-box"></div></div>
+<div class="card"><h3>👨‍⚕️ Doctors Available Today</h3><div id="bookDoctors"></div><button class="btn blue" onclick="showScreen('docinfo')">View Full Doctors Information →</button></div>
+</div>
+</div>
+
+<!-- DOCTORS INFORMATION SCREEN - SEPARATE -->
+<div id="screen-docinfo" class="screen">
+<div class="hosp-card"><h2>👨‍⚕️ DOCTORS INFORMATION - <span class="hospInline">Karwar City Hospital</span></h2><p style="color:#666;font-size:13px;margin-top:4px">All doctors, their department, room, time, qualification, patients count. Search by name or department.</p><input id="searchDoc" placeholder="🔍 Search Doctor / Department..." onkeyup="renderDoctorsInfo()" style="margin-top:10px"></div>
+<div class="card"><table><thead><tr><th>Doctor</th><th>Department</th><th>Room</th><th>Time</th><th>Qualification</th><th>Status</th><th>Patients Today</th><th>Action</th></tr></thead><tbody id="docTbody"></tbody></table><p id="docEmpty" style="text-align:center;color:#999;padding:12px">No doctors.</p><button class="btn blue" onclick="showScreen('docmng')">+ Add / Manage Doctors →</button></div>
+</div>
+
+<!-- PATIENTS INFORMATION SCREEN - SEPARATE -->
+<div id="screen-patinfo" class="screen">
+<div class="hosp-card"><h2>🧑‍🤝‍🧑 PATIENTS INFORMATION - <span class="hospInline">Karwar City Hospital</span></h2><p style="color:#666;font-size:13px;margin-top:4px">All patients, their age, phone, doctor, token, applied time, appointment time, status. Search by patient / token / doctor.</p><input id="searchPat" placeholder="🔍 Search Patient / Token / Doctor..." onkeyup="renderPatientsInfo()" style="margin-top:10px"></div>
+<div class="card"><table><thead><tr><th>Token</th><th>Patient</th><th>Age / Phone</th><th>Department</th><th>Doctor / Room</th><th>Applied At</th><th>Appointment</th><th>Status</th><th>Action</th></tr></thead><tbody id="patTbody"></tbody></table><p id="patEmpty" style="text-align:center;color:#999;padding:12px">No patients yet. Book first.</p><button class="btn green" onclick="showScreen('book')">+ Book New Patient →</button><button class="btn red" onclick="resetAll()">Reset All Patients</button></div>
+</div>
+
+<!-- MANAGE DOCTORS SCREEN -->
+<div id="screen-docmng" class="screen">
+<div class="main"><div class="card"><h3>⚙️ Add / Delete Doctors - <span class="hospInline">Karwar City Hospital</span></h3>
+<label>Doctor Name</label><input id="dName" placeholder="Dr. Patil">
+<label>Department</label><select id="dDept"><option>General Medicine</option><option>Cardiology</option><option>Ortho</option><option>Skin</option><option>Dental</option><option>Eye</option><option>Child</option></select>
+<label>Room No</label><input id="dRoom" placeholder="Room 101">
+<label>Time</label><input id="dTime" placeholder="9 AM - 1 PM">
+<label>Qualification</label><input id="dQual" placeholder="MBBS, MD">
+<label>Available?</label><select id="dAvail"><option>Available</option><option>On Leave</option></select>
+<button class="btn blue" onclick="addDoctor()">+ ADD DOCTOR</button></div>
+<div class="card"><h3>Doctors List</h3><div id="doctorList"></div><button class="btn orange" onclick="showScreen('docinfo')">View Doctors Information Table →</button></div></div>
+</div>
+
+<!-- HOSPITAL SETTINGS SCREEN -->
+<div id="screen-hosp" class="screen">
+<div class="main"><div class="card"><h3>🏥 Hospital Settings - Change Hospital Name</h3><p style="color:#666;font-size:13px">Change here - It will change EVERYWHERE - Header, Print Slip, All Screens.</p>
+<label>Hospital Name</label><input id="hospNameInput" value="Karwar City Hospital">
+<label>Hospital Address</label><input id="hospAddrInput" value="Karwar, Karnataka - 581301">
+<label>Hospital Phone</label><input id="hospPhoneInput" value="08382-222222">
+<label>OPD Timing</label><input id="hospOPDInput" value="OPD: 9 AM - 1 PM | 4 PM - 7 PM">
+<button class="btn green" onclick="saveHospital()">💾 SAVE HOSPITAL INFO</button></div>
+<div class="card"><h3>🏥 Current Hospital Info</h3><div id="hospPreview" style="background:#f8fafc;padding:14px;border-radius:10px;margin-top:10px;line-height:1.8"></div><button class="btn blue" onclick="showScreen('dash')">Go To Dashboard →</button></div></div>
+</div>
+
+<!-- LIVE QUEUE BELOW ALL SCREENS -->
+<div class="main" style="margin-top:14px"><div class="card"><h3>📋 Live Queue - All Tokens</h3>
+<input id="search" placeholder="🔍 Search..." onkeyup="render()">
+<table><thead><tr><th>Token</th><th>Patient</th><th>Doctor / Room</th><th>Applied</th><th>Appointment</th><th>Status</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table>
+<p id="emptyMsg" style="text-align:center;color:#999;padding:15px">No tokens yet.</p>
+</div></div>
+
+</div>
+<script>
+let hosp = {name:"Karwar City Hospital", addr:"Karwar, Karnataka - 581301", phone:"08382-222222", opd:"OPD: 9 AM - 1 PM | 4 PM - 7 PM"};
+function updateHospUI(){
+  document.getElementById('hospNameDisplay').innerText = "🏥 " + hosp.name + " - OPD Token System";
+  document.getElementById('hospAddrDisplay').innerText = hosp.addr + " | 📞 " + hosp.phone;
+  document.getElementById('hospOPDDisplay').innerText = hosp.opd;
+  document.getElementById('authHospName').innerText = "🏥 " + hosp.name;
+  document.getElementById('authHospAddr').innerText = hosp.addr + " | 📞 " + hosp.phone;
+  document.getElementById('authHospInfo').innerText = hosp.name + " | " + hosp.addr + " | " + hosp.phone + " | " + hosp.opd;
+  document.querySelectorAll('.hospInline').forEach(e=>e.innerText=hosp.name);
+  document.getElementById('hospNameInput').value=hosp.name;
+  document.getElementById('hospAddrInput').value=hosp.addr;
+  document.getElementById('hospPhoneInput').value=hosp.phone;
+  document.getElementById('hospOPDInput').value=hosp.opd;
+  document.getElementById('hospPreview').innerHTML = "<b>"+hosp.name+"</b><br>"+hosp.addr+"<br>📞 "+hosp.phone+"<br>"+hosp.opd;
+}
+function saveHospital(){
+  hosp.name=document.getElementById('hospNameInput').value.trim()||hosp.name;
+  hosp.addr=document.getElementById('hospAddrInput').value.trim();
+  hosp.phone=document.getElementById('hospPhoneInput').value.trim();
+  hosp.opd=document.getElementById('hospOPDInput').value.trim();
+  localStorage.setItem('opd_hosp',JSON.stringify(hosp));
+  updateHospUI(); alert("Hospital Saved!\n"+hosp.name);
+}
+let savedHosp=localStorage.getItem('opd_hosp'); if(savedHosp){hosp=JSON.parse(savedHosp);}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  let map={dash:'navDash',book:'navBook',docinfo:'navDocInfo',patinfo:'navPatInfo',docmng:'navDocMng',hosp:'navHosp'};
+  if(map[id]) document.getElementById(map[id]).classList.add('active');
+  if(id==='docinfo') renderDoctorsInfo();
+  if(id==='patinfo') renderPatientsInfo();
+  if(id==='docmng') renderDoctors();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showHospFromAuth(){ alert("Login first, then go to Hospital Settings to change Hospital Name."); }
+function updateDateTime(){let d=new Date();let s='📅 '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' | ⏰ '+d.toLocaleTimeString();document.getElementById('dateTimeDisplay').innerText=s;document.getElementById('authDateTime').innerText=s;}
+setInterval(updateDateTime,1000);updateDateTime();
+function showLogin(){document.getElementById('signupBox').style.display='none';document.getElementById('loginBox').style.display='block';}
+function showSignup(){document.getElementById('loginBox').style.display='none';document.getElementById('signupBox').style.display='block';}
+function isValidAge(a){let n=Number(a);return a!==''&&!isNaN(n)&&Number.isInteger(n)&&n>=1&&n<=120;}
+function isValidPhone(p){return /^[6-9][0-9]{9}$/.test(p.trim());}
+function isValidName(n){return /^[A-Za-z ]{3,}$/.test(n.trim());}
+function doSignup(){let n=document.getElementById('suName').value.trim(),e=document.getElementById('suEmail').value.trim().toLowerCase(),m=document.getElementById('suMobile').value.trim(),p=document.getElementById('suPass').value.trim();if(!isValidName(n)){alert('❌ Name only letters');return;}if(!e.includes('@')){alert('❌ Valid Email');return;}if(!isValidPhone(m)){alert('❌ Mobile 10 digits numbers only');return;}if(p.length<4){alert('Password min 4');return;}let u=JSON.parse(localStorage.getItem('opd_users')||'[]');if(u.find(x=>x.email===e)){alert('Email already registered');showLogin();return;}u.push({name:n,email:e,mobile:m,pass:p});localStorage.setItem('opd_users',JSON.stringify(u));alert('Signup Successful! Now Login');document.getElementById('liEmail').value=e;showLogin();}
+function doLogin(){let e=document.getElementById('liEmail').value.trim().toLowerCase(),p=document.getElementById('liPass').value.trim();let u=JSON.parse(localStorage.getItem('opd_users')||'[]');let f=u.find(x=>x.email===e&&x.pass===p);if(!f){alert('Wrong Email/Password');return;}localStorage.setItem('opd_logged',JSON.stringify(f));openMain(f);}
+function openMain(u){document.getElementById('authPage').style.display='none';document.getElementById('mainPage').style.display='block';document.getElementById('welcomeUser').innerText='👋 Welcome, '+u.name+' | '+u.mobile+' | '+hosp.name;document.getElementById('pName').value=u.name;document.getElementById('pPhone').value=u.mobile;updateHospUI();renderDoctors();renderDoctorsInfo();renderPatientsInfo();render();}
+function doLogout(){localStorage.removeItem('opd_logged');document.getElementById('mainPage').style.display='none';document.getElementById('authPage').style.display='block';}
+let saved=localStorage.getItem('opd_logged');if(saved){openMain(JSON.parse(saved));}
+let doctors=[{name:"Dr. Sharma",dept:"General Medicine",room:"Room 101",time:"9 AM - 1 PM",avail:"Available",qual:"MBBS, MD"},{name:"Dr. Patil",dept:"Cardiology",room:"Room 102",time:"10 AM - 1 PM",avail:"Available",qual:"MBBS, DM"},{name:"Dr. Rao",dept:"Ortho",room:"Room 103",time:"4 PM - 7 PM",avail:"Available",qual:"MBBS, MS"},{name:"Dr. Shetty",dept:"Skin",room:"Room 104",time:"9 AM - 12 PM",avail:"Available",qual:"MBBS, MD"}];
+let tokens=[],tokenNo=0,lastToken=null,alerted=new Set();
+function loadDoctors(){let d=document.getElementById('pDept').value,s=document.getElementById('pDoctor');s.innerHTML='';let l=doctors.filter(x=>x.dept===d&&x.avail==='Available');if(!l.length){s.innerHTML='<option>No Doctor Available</option>';document.getElementById('pRoom').value='';return;}l.forEach(x=>{let o=document.createElement('option');o.text=x.name+' - '+x.room+' ('+x.time+')';o.value=x.name;s.appendChild(o);});updateRoom();s.onchange=updateRoom;}
+function updateRoom(){let n=document.getElementById('pDoctor').value,d=doctors.find(x=>x.name===n);document.getElementById('pRoom').value=d?d.room+' | '+d.time+' | '+d.qual:'';}
+function renderDoctors(){let div=document.getElementById('doctorList');div.innerHTML='';doctors.forEach((d,i)=>{div.innerHTML+=`<div class="doc-row"><div><b>${d.name}</b><br><small>${d.dept} | ${d.room} | ${d.time} | ${d.qual} | ${d.avail}</small></div><button class="small-btn del" onclick="deleteDoctor(${i})">Delete</button></div>`;});document.getElementById('docCount').innerText=doctors.length;let bd=document.getElementById('bookDoctors');bd.innerHTML='';doctors.forEach(d=>{bd.innerHTML+=`<div class="doc-row"><div><b>${d.name}</b><br><small>${d.dept} | ${d.room} | ${d.time} | ${d.qual}</small></div><span class="badge ${d.avail==='Available'?'avail':'leave'}">${d.avail}</span></div>`;});loadDoctors();}
+function renderDoctorsInfo(){let q=document.getElementById('searchDoc').value.toLowerCase(),tb=document.getElementById('docTbody');tb.innerHTML='';let f=doctors.filter(d=>d.name.toLowerCase().includes(q)||d.dept.toLowerCase().includes(q));f.forEach(d=>{let cnt=tokens.filter(t=>t.doctor===d.name).length;tb.innerHTML+=`<tr><td><b>${d.name}</b></td><td>${d.dept}</td><td>${d.room}</td><td>${d.time}</td><td>${d.qual}</td><td><span class="badge ${d.avail==='Available'?'avail':'leave'}">${d.avail}</span></td><td><b>${cnt}</b></td><td><button class="small-btn view" onclick="showScreen('book')">Book</button></td></tr>`;});document.getElementById('docEmpty').style.display=f.length?'none':'block';document.getElementById('docCount').innerText=doctors.length;}
+function renderPatientsInfo(){let q=document.getElementById('searchPat').value.toLowerCase(),tb=document.getElementById('patTbody');tb.innerHTML='';let f=tokens.filter(t=>t.name.toLowerCase().includes(q)||t.token.toLowerCase().includes(q)||t.doctor.toLowerCase().includes(q));let now=Date.now();f.forEach(t=>{let ri=tokens.indexOf(t);let cls=t.status==='Waiting'?'waiting':t.status==='Serving'?'serving':'done';let diff=(t.apptDateTime-now)/60000;let soon='';if(t.status==='Waiting'&&diff<=15&&diff>=0){cls='soon';soon='<br><span class="badge soon">⏰ COMING SOON</span>';}tb.innerHTML+=`<tr><td><b>${t.token}</b></td><td><b>${t.name}</b></td><td>${t.age}<br><small>${t.phone}</small></td><td>${t.dept}</td><td>${t.doctor}<br><small>${t.room}</small></td><td>${t.date}<br><small>${t.time}</small></td><td><b style="color:#dc2626">${t.apptDate}<br>${t.apptTime}</b>${soon}</td><td><span class="badge ${cls}">${t.status}</span></td><td><button class="small-btn del" onclick="deleteToken(${ri})">Delete</button></td></tr>`;});document.getElementById('patEmpty').style.display=tokens.length?'none':'block';document.getElementById('patCountStat').innerText=tokens.length;}
+function addDoctor(){let n=document.getElementById('dName').value.trim(),dept=document.getElementById('dDept').value,room=document.getElementById('dRoom').value.trim(),time=document.getElementById('dTime').value.trim(),qual=document.getElementById('dQual').value.trim()||"MBBS",av=document.getElementById('dAvail').value;if(!isValidName(n)){alert('Doctor Name only letters');return;}if(!room||!time){alert('Enter Room + Time');return;}doctors.push({name:n,dept,room,time,avail:av,qual});document.getElementById('dName').value='';document.getElementById('dRoom').value='';document.getElementById('dTime').value='';document.getElementById('dQual').value='';renderDoctors();renderDoctorsInfo();alert('Doctor Added');}
+function deleteDoctor(i){if(!confirm('Delete?'))return;doctors.splice(i,1);renderDoctors();renderDoctorsInfo();}
+function fmt12(t){if(!t)return'';let[h,m]=t.split(':');h=parseInt(h);let ap=h>=12?'PM':'AM';h=h%12;if(h===0)h=12;return h+':'+m+' '+ap;}
+function generateToken(){let n=document.getElementById('pName').value.trim(),a=document.getElementById('pAge').value.trim(),ph=document.getElementById('pPhone').value.trim(),dept=document.getElementById('pDept').value,doc=document.getElementById('pDoctor').value,ad=document.getElementById('apptDate').value,at=document.getElementById('apptTime').value;if(!isValidName(n)){alert('❌ Name only letters');return;}if(!isValidAge(a)){document.getElementById('ageErr').style.display='block';alert('❌ Age 1-120 only. 400 NOT allowed!');return;}else document.getElementById('ageErr').style.display='none';if(!isValidPhone(ph)){document.getElementById('phoneErr').style.display='block';alert('❌ Phone 10 digits numbers only. abcd NOT allowed!');return;}else document.getElementById('phoneErr').style.display='none';if(!doc||doc==='No Doctor Available'){alert('No Doctor Available');return;}if(!ad||!at){alert('Select Appointment Date + Time - When you are free');return;}let d=doctors.find(x=>x.name===doc);tokenNo++;let token='T-'+tokenNo;let now=new Date();let dateStr=now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});let applied=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});let apptDateStr=new Date(ad).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});let apptTimeStr=fmt12(at);let obj={token,name:n,age:a,phone:ph,dept,doctor:doc,room:d.room,time:applied,apptDate:apptDateStr,apptTime:apptTimeStr,apptDateTime:new Date(ad+'T'+at).getTime(),date:dateStr,status:'Waiting'};tokens.push(obj);lastToken=obj;document.getElementById('pName').value='';document.getElementById('pAge').value='';document.getElementById('pPhone').value='';let box=document.getElementById('myTokenBox');box.style.display='block';box.innerHTML=`<p>✅ YOUR TOKEN - ${hosp.name}</p><h2>${token}</h2><p><b>${n}</b> | ${dept} | ${doc}</p><p><b>Room: ${d.room}</b></p><p>Applied: ${dateStr} ${applied}</p><p style="color:#dc2626;font-weight:bold">⏰ Appointment: ${apptDateStr} at ${apptTimeStr}</p>`;render();renderPatientsInfo();renderDoctorsInfo();alert('Token: '+token+'\nHospital: '+hosp.name+'\nPatient: '+n+'\nDoctor: '+doc+'\nRoom: '+d.room+'\nApplied: '+dateStr+' '+applied+'\nAppointment: '+apptDateStr+' at '+apptTimeStr);showScreen('patinfo');}
+function nextToken(){let w=tokens.find(t=>t.status==='Waiting');if(!w){alert('All served!');return;}tokens.forEach(t=>{if(t.status==='Serving')t.status='Done';});w.status='Serving';document.getElementById('nowToken').innerText=w.token;document.getElementById('nowName').innerText=w.name+' - '+w.dept;document.getElementById('nowDetails').innerText='Doctor: '+w.doctor+' | Room: '+w.room+' | Appointment: '+w.apptDate+' '+w.apptTime;render();renderPatientsInfo();}
+function deleteToken(i){if(!confirm('Delete?'))return;tokens.splice(i,1);render();renderPatientsInfo();renderDoctorsInfo();}
+function printToken(){if(!lastToken){alert('No token yet');return;}let w=window.open('','','width=420,height=520');w.document.write(`<div style="font-family:Arial;text-align:center;border:2px dashed #000;padding:20px"><h2>🏥 ${hosp.name}</h2><p>${hosp.addr} | ${hosp.phone}</p><h1 style="font-size:50px">${lastToken.token}</h1><p><b>${lastToken.name}</b> | Age ${lastToken.age}</p><p>${lastToken.dept} | ${lastToken.doctor}</p><p><b>Room: ${lastToken.room}</b></p><p>Applied: ${lastToken.date} ${lastToken.time}</p><p style="font-size:20px;color:red"><b>Appointment: ${lastToken.apptDate} at ${lastToken.apptTime}</b></p></div>`);w.print();}
+function render(){let q=(document.getElementById('search').value||'').toLowerCase(),tb=document.getElementById('tbody');tb.innerHTML='';let f=tokens.filter(t=>t.name.toLowerCase().includes(q)||t.token.toLowerCase().includes(q));let now=Date.now();let dq=document.getElementById('dashQueue');dq.innerHTML=tokens.length?tokens.slice(-3).map(t=>`<div style="background:#f8fafc;padding:8px;border-radius:8px;margin-top:6px"><b>${t.token}</b> - ${t.name} - ${t.doctor} - ${t.status}</div>`).join(''):'No tokens yet.';f.forEach(t=>{let ri=tokens.indexOf(t);let cls=t.status==='Waiting'?'waiting':t.status==='Serving'?'serving':'done';let diff=(t.apptDateTime-now)/60000;let soon='';if(t.status==='Waiting'&&diff<=15&&diff>=0){cls='soon';soon='<br><span class="badge soon">⏰ COMING SOON</span>';}tb.innerHTML+=`<tr><td><b>${t.token}</b></td><td>${t.name}<br><small>${t.age} | ${t.phone}</small></td><td>${t.doctor}<br><small>${t.room}</small></td><td>${t.date}<br><small>${t.time}</small></td><td><b style="color:#dc2626">${t.apptDate}<br>${t.apptTime}</b>${soon}</td><td><span class="badge ${cls}">${t.status}</span></td><td><button class="small-btn del" onclick="deleteToken(${ri})">Delete</button></td></tr>`;});document.getElementById('emptyMsg').style.display=tokens.length?'none':'block';document.getElementById('totalCount').innerText=tokens.length;document.getElementById('waitCount').innerText=tokens.filter(t=>t.status==='Waiting').length;document.getElementById('doneCount').innerText=tokens.filter(t=>t.status==='Done').length;document.getElementById('patCountStat').innerText=tokens.length;}
+function resetAll(){if(!confirm('Reset?'))return;tokens=[];tokenNo=0;lastToken=null;document.getElementById('nowToken').innerText='---';document.getElementById('nowName').innerText='Please wait';document.getElementById('nowDetails').innerText='';document.getElementById('myTokenBox').style.display='none';render();renderPatientsInfo();renderDoctorsInfo();}
+setInterval(()=>{let now=Date.now();tokens.forEach(t=>{if(t.status==='Waiting'&&!alerted.has(t.token)){let diff=(t.apptDateTime-now)/60000;if(diff<=15&&diff>=0){alerted.add(t.token);alert('🔔 APPOINTMENT COMING SOON!\nHospital: '+hosp.name+'\nToken: '+t.token+'\n'+t.name+'\nDoctor: '+t.doctor+' | Room: '+t.room+'\nAppointment: '+t.apptDate+' at '+t.apptTime+'\nGo now!');render();}}});},30000);
+updateHospUI();renderDoctors();renderDoctorsInfo();renderPatientsInfo();render();
+</script>
+</body>
+</html>
